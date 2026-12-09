@@ -60,7 +60,7 @@ cp -r unroll-x/skills/unroll-x ~/.codex/skills/
 
 **Gemini CLI and other agents**: copy the folder anywhere and point the agent at `SKILL.md`, or call the script directly. It is a normal CLI.
 
-Requirements: Python 3.9+. Optional: `pip install beautifulsoup4` to enable the Nitter mirror fallback.
+Requirements: Python 3.10+. Optional: `pip install beautifulsoup4` to enable the Nitter mirror fallback.
 
 ## Usage
 
@@ -92,7 +92,7 @@ It depends on fxtwitter, a free community service. If it goes away, the embed an
 python -m unittest discover -s tests
 ```
 
-Offline, no network. CI runs them on Python 3.9 and 3.12.
+Offline, no network. CI runs them on Python 3.10 and 3.13.
 
 ## License
 

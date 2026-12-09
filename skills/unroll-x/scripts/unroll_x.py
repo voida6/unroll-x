@@ -3,7 +3,7 @@
 
 Built for AI agents: compact markdown (or --json), full text of long posts, whole threads in order,
 paged replies, image download so a vision model can see them, on-disk caching, polite rate limiting,
-and automatic fallback across independent public routes. Python 3.9+ standard library only.
+and automatic fallback across independent public routes. Python 3.10+ standard library only.
 
   unroll_x.py post <url|id>                      one post (full text, quote, media, stats)
   unroll_x.py thread <url|id>                    the author's whole thread around a post, in order

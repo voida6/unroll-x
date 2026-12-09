@@ -5,7 +5,7 @@ description: Read public X/Twitter with no login, API key or cookies - a post (f
 
 # unroll-x
 
-One script, Python 3.9+ standard library. Run it with the path to this skill folder:
+One script, Python 3.10+ standard library. Run it with the path to this skill folder:
 
 ```
 python scripts/unroll_x.py post <link-or-id>                 # one post: full text, quote, media, stats
