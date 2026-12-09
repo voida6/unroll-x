@@ -132,7 +132,11 @@ def cached(kind, key, fresh, fn):
 # ------------------------------------------------------------------ input parsing
 
 def post_id(s):
-    m = re.search(r"status(?:es)?/(\d+)", s) or re.fullmatch(r"\s*(\d{5,25})\s*", s)
+    # x.com, twitter.com, fxtwitter/vxtwitter, Nitter mirrors: .../status/<id>. Web search often surfaces a post
+    # through an aggregator instead (threadreaderapp.com/thread/<id>.html, x-sou.com/en/u/<user>/<id>), so accept
+    # any link with a snowflake-length id as a path segment too.
+    m = (re.search(r"status(?:es)?/(\d+)", s) or re.fullmatch(r"\s*(\d{5,25})\s*", s)
+         or re.search(r"/(\d{15,25})(?:\.html?)?(?:[/?#]|\s*$)", s))
     if not m:
         raise SystemExit(f"unroll-x: no post id in {s!r} (expected an x.com/.../status/<id> link or an id)")
     return m.group(1)
@@ -144,8 +148,8 @@ def handle_of(s):
 
 
 def handle_hint(s):
-    m = re.search(r"(?:x|twitter)\.com/([A-Za-z0-9_]{1,15})/status", s)
-    return m.group(1) if m else None
+    m = re.search(r"/([A-Za-z0-9_]{1,15})/status(?:es)?/\d", s)
+    return m.group(1) if m and m.group(1).lower() not in ("i", "web") else None
 
 
 # ------------------------------------------------------------------ route 1: fxtwitter API

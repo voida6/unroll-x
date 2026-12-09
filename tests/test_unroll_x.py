@@ -48,6 +48,10 @@ class Parsing(unittest.TestCase):
         self.assertEqual(xr.post_id("https://x.com/a/status/123456789?s=20"), "123456789")
         self.assertEqual(xr.post_id("https://twitter.com/a/statuses/123456789"), "123456789")
         self.assertEqual(xr.post_id(" 1234567 "), "1234567")
+        # links web search tends to return: mirrors and aggregators
+        self.assertEqual(xr.post_id("https://www.xitter.cf/samuelxzhang/status/2126342689159344501#m"), "2126342689159344501")
+        self.assertEqual(xr.post_id("https://threadreaderapp.com/thread/1968405908301709582.html"), "1968405908301709582")
+        self.assertEqual(xr.post_id("https://x-sou.com/en/u/claudeai/1972758349944111445"), "1972758349944111445")
         with self.assertRaises(SystemExit):
             xr.post_id("https://x.com/a")
 
@@ -55,6 +59,8 @@ class Parsing(unittest.TestCase):
         self.assertEqual(xr.handle_of("@NASA"), "NASA")
         self.assertEqual(xr.handle_of("https://x.com/NASA/media"), "NASA")
         self.assertEqual(xr.handle_hint("https://x.com/NASA/status/1"), "NASA")
+        self.assertEqual(xr.handle_hint("https://nitter.cf/NASA/status/1"), "NASA")
+        self.assertIsNone(xr.handle_hint("https://x.com/i/web/status/1"))
 
     def test_syndication_token_matches_js(self):
         # JS ((id / 1e15) * Math.PI).toString(36) gives 542r652gxz; the endpoint accepts our longer

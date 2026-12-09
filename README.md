@@ -88,7 +88,7 @@ Environment: `UNROLLX_CACHE` (cache folder), `UNROLLX_FX_API` (fxtwitter base UR
 
 ## What it does not do
 
-- **Search.** There is no free no-login X search route today (fxtwitter's search returns 503). Find post links with a web search tool, then read them here.
+- **Search.** There is no free no-login X search route today (fxtwitter's search returns 503). Find posts with a web search tool, then read them here: links from mirrors and aggregators that search engines index (Nitter-style `/status/<id>`, Thread Reader App, x-sou) are accepted as they are.
 - **Private, protected or deleted posts.** Public content only.
 - **Write anything.** It never logs in, posts, likes or follows.
 - **Transcribe video.** You get the link and a thumbnail.
