@@ -230,5 +230,12 @@ class Articles(unittest.TestCase):
         self.assertIn("[X Article] Guide", xr.md_post(p))
 
 
+class VersionTest(unittest.TestCase):
+    def test_plugin_manifest_matches_script(self):
+        root = os.path.join(os.path.dirname(__file__), "..")
+        with open(os.path.join(root, ".claude-plugin", "plugin.json"), encoding="utf-8") as f:
+            self.assertEqual(json.load(f)["version"], xr.__version__)
+
+
 if __name__ == "__main__":
     unittest.main()
