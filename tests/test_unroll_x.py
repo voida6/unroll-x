@@ -1,0 +1,153 @@
+"""Offline tests: no network. Run with `python -m unittest discover tests`."""
+import io
+import json
+import os
+import sys
+import tempfile
+import unittest
+from contextlib import redirect_stdout
+from unittest import mock
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "skills", "unroll-x", "scripts"))
+os.environ["UNROLLX_CACHE"] = tempfile.mkdtemp(prefix="unroll-x-test-")
+import unroll_x as xr  # noqa: E402
+
+
+def fx_status(i, author="alice", text=None, reply_to=None, reply_author=None, **extra):
+    s = {"id": str(i), "text": text or f"post {i}", "author": {"screen_name": author, "name": author.title()},
+         "created_at": "Mon Dec 07 10:00:00 +0000 2026", "likes": 5, "replies": 1}
+    if reply_to:
+        s["replying_to"] = {"screen_name": reply_author or author, "status": str(reply_to)}
+    s.update(extra)
+    return s
+
+
+def fake_conversations(statuses, ancestors):
+    """Build a fake fx_conversation(tid) over a dict of raw fx statuses.
+    ancestors[tid] = list of ids fxtwitter would return as the upward thread."""
+    def conv(tid, pages=0):
+        st = statuses[tid]
+        replies = [s for s in statuses.values() if (s.get("replying_to") or {}).get("status") == tid]
+        # fxtwitter puts the whole flattened conversation in replies for the opener
+        if not st.get("replying_to"):
+            replies = [s for s in statuses.values() if s.get("replying_to")]
+        return {"post": xr._fx_post(st), "thread": [xr._fx_post(statuses[a]) for a in ancestors.get(tid, [tid])],
+                "replies": [xr._fx_post(r) for r in replies], "more": False, "source": "fxtwitter"}
+    return conv
+
+
+class Parsing(unittest.TestCase):
+    def test_post_id(self):
+        self.assertEqual(xr.post_id("https://x.com/a/status/123456789?s=20"), "123456789")
+        self.assertEqual(xr.post_id("https://twitter.com/a/statuses/123456789"), "123456789")
+        self.assertEqual(xr.post_id(" 1234567 "), "1234567")
+        with self.assertRaises(SystemExit):
+            xr.post_id("https://x.com/a")
+
+    def test_handle(self):
+        self.assertEqual(xr.handle_of("@NASA"), "NASA")
+        self.assertEqual(xr.handle_of("https://x.com/NASA/media"), "NASA")
+        self.assertEqual(xr.handle_hint("https://x.com/NASA/status/1"), "NASA")
+
+    def test_syndication_token_matches_js(self):
+        # JS ((id / 1e15) * Math.PI).toString(36) gives 542r652gxz; the endpoint accepts our longer
+        # expansion of the same number (checked live 2026-12-09), so pin the shared prefix.
+        self.assertTrue(xr._syn_token("2109361546505966046").startswith("542r652gx"))
+
+
+class Normalise(unittest.TestCase):
+    def test_fx_post_fields(self):
+        s = fx_status(9, text="long " * 100, is_note_tweet=True, views=1000,
+                      media={"all": [{"type": "photo", "url": "https://pbs.twimg.com/media/a.jpg?name=orig", "altText": "a cat"},
+                                     {"type": "video", "url": "https://video.twimg.com/v.mp4", "thumbnail_url": "https://pbs.twimg.com/t.jpg", "duration": "30.5"}]},
+                      quote=fx_status(3, author="bob", text="quoted"), community_note={"text": "context"},
+                      poll={"choices": [{"label": "yes", "percentage": 60}]})
+        p = xr._fx_post(s)
+        self.assertTrue(p["long"])
+        self.assertEqual(p["media"][0]["alt"], "a cat")
+        self.assertEqual(p["media"][1]["thumb"], "https://pbs.twimg.com/t.jpg")
+        self.assertEqual(p["media"][1]["duration_s"], 30)
+        self.assertEqual(p["quote"]["author"], "bob")
+        self.assertEqual(p["community_note"], "context")
+        self.assertEqual(p["poll"][0]["pct"], 60)
+        self.assertEqual(p["stats"]["views"], 1000)
+
+
+class Threads(unittest.TestCase):
+    def chain(self):
+        st = {"1": fx_status(1)}
+        for i in range(2, 9):
+            st[str(i)] = fx_status(i, reply_to=i - 1)
+        st["50"] = fx_status(50, author="carol", reply_to=3, text="nice")       # someone else's reply
+        st["51"] = fx_status(51, reply_to=50, text="@carol thanks")             # author answering carol: not thread
+        anc = {str(i): [str(j) for j in range(1, i + 1)] for i in range(1, 9)}
+        return st, anc
+
+    def test_chain_from_first(self):
+        st, anc = self.chain()
+        with mock.patch.object(xr, "fx_conversation", fake_conversations(st, anc)):
+            ids = [p["id"] for p in xr.fx_thread("1")["posts"]]
+        self.assertEqual(ids, [str(i) for i in range(1, 9)])
+
+    def test_chain_from_middle(self):
+        st, anc = self.chain()
+        with mock.patch.object(xr, "fx_conversation", fake_conversations(st, anc)):
+            ids = [p["id"] for p in xr.fx_thread("4")["posts"]]
+        self.assertEqual(ids, [str(i) for i in range(1, 9)])
+
+    def test_fan_out(self):
+        st = {"1": fx_status(1)}
+        for i in range(2, 7):
+            st[str(i)] = fx_status(i, reply_to=1, text=f"{i - 1}/")
+        st["60"] = fx_status(60, author="dave", reply_to=1)
+        anc = {str(i): (["1", str(i)] if i > 1 else ["1"]) for i in range(1, 7)}
+        with mock.patch.object(xr, "fx_conversation", fake_conversations(st, anc)):
+            self.assertEqual([p["id"] for p in xr.fx_thread("1")["posts"]], ["1", "2", "3", "4", "5", "6"])
+            self.assertEqual([p["id"] for p in xr.fx_thread("4")["posts"]], ["1", "2", "3", "4", "5", "6"])
+
+
+class Fallback(unittest.TestCase):
+    def test_post_falls_back_and_flags_truncation(self):
+        def boom(*a, **k):
+            raise xr.FetchError("down")
+        syn = {"id": "7", "author": "alice", "text": "x" * 278, "url": "https://x.com/alice/status/7", "truncated": True}
+        with mock.patch.object(xr, "fx_conversation", boom), mock.patch.object(xr, "syndication_post", lambda t: dict(syn)), \
+                mock.patch.object(xr, "mirror_conversation", boom):
+            p = xr.get_post("7", None)
+        self.assertEqual(p["source"], "x-embed")
+        self.assertTrue(p["truncated"])
+        self.assertIn("cut at ~280", xr.completeness("post", p, {"cache": "miss"})[0])
+
+    def test_all_routes_fail_is_an_error_not_content(self):
+        def boom(*a, **k):
+            raise xr.FetchError("down")
+        with mock.patch.object(xr, "fx_conversation", boom), mock.patch.object(xr, "syndication_post", boom), \
+                mock.patch.object(xr, "mirror_conversation", boom):
+            out = io.StringIO()
+            with redirect_stdout(out):
+                code = xr.main(["post", "123456789", "--json", "--fresh"])
+        self.assertEqual(code, 1)
+        self.assertFalse(json.loads(out.getvalue())["ok"])
+
+
+class Output(unittest.TestCase):
+    def test_markdown_status_line(self):
+        st = {"100001": fx_status(100001, text="hello")}
+        with mock.patch.object(xr, "fx_conversation", fake_conversations(st, {"100001": ["100001"]})):
+            out = io.StringIO()
+            with redirect_stdout(out):
+                xr.main(["post", "100001", "--fresh"])
+        self.assertIn("hello", out.getvalue())
+        self.assertIn("COMPLETE", out.getvalue().splitlines()[-1])
+
+    def test_all_routes_404_says_not_found(self):
+        def boom(*a, **k):
+            raise xr.FetchError("x HTTP 404", 404)
+        with self.assertRaises(xr.FetchError) as cm:
+            xr._chain(("a", boom), ("b", boom))
+        self.assertIn("not found", str(cm.exception))
+        self.assertEqual(cm.exception.status, 404)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,69 @@
+# Benchmark: no-login X readers for agents
+
+Run on 2026-12-09 (Melbourne, about 12:00), one run per tool per case, about one request a second. Every tool was used the way its own README or SKILL.md says. All tools except Jina sit on the same free backend (fxtwitter), so this measures what each tool does with it, not different data.
+
+Cells: verdict, measured value, wall-clock seconds, and `out` = characters printed (a proxy for token cost).
+
+| Case | unroll-x | Jina r.jina.ai | runesleo/x-reader | ythx-101/x-tweet-fetcher | escape9th/x-post-reader | daymade twitter-reader |
+|---|---|---|---|---|---|---|
+| C1 long post (body chars of 3,301) | PASS 3301 chars, out 6541 1.3s | PASS 3301 chars, out 3507 0.5s | PASS 3301 chars, out 7190 4.2s | PASS 3301 chars, out 6831 0.9s | PASS 3301 chars, out 6520 0.6s | PASS 3301 chars, out 3333 0.5s |
+| C2 22-post thread from first post | PASS 22/22+fu, out 12746 3.4s | FAIL 19/22+fu, out 7107 6.5s | FAIL 1/22, out 1135 4.1s | FAIL 1/22, out 782 0.7s | PASS 22/22+fu, out 7322 1.3s | FAIL 1/22, out 310 0.5s |
+| C3 same thread from post 13 | PASS 22/22+fu, out 12746 5.0s | FAIL 19/22+fu, out of order, out 6791 4.8s | FAIL 1/22, out 1104 3.8s | FAIL 1/22, out 743 0.7s | PASS 22/22+fu, out 7322 2.1s | FAIL 1/22, out 280 0.7s |
+| C4 fan-out thread (opener + 8) | PASS 9/9 +9/ 2.8s | FAIL 8/9 7.2s | FAIL 1/9 4.3s | FAIL 1/9 0.7s | FAIL 2/9 1.4s | FAIL 1/9 0.5s |
+| C5 replies to C1 (distinct, cap 100) | PASS 105 replies 4.7s | FAIL 0 replies 0.4s | FAIL 0 replies | N/A (needs Nitter) | FAIL 35 replies 5.0s | FAIL 0 replies |
+| C6 @NASA latest 20 | PASS 20/20 26.7s | FAIL 5/20 0.5s | FAIL 5/20 1.8s | N/A (needs Nitter) | FAIL 18/20 5.0s | FAIL 0/20 |
+| C7 20 image posts as local files | PASS 28 files 11.7s | FAIL 0 files 0.5s | FAIL 0 files | N/A (needs Nitter) | FAIL 0 files 1.4s | FAIL 0 files |
+| C8 video post | PASS video 2.1s | FAIL none 6.3s | FAIL none 3.7s | PASS video+thumb 0.8s | PASS video 0.6s | FAIL none 0.5s |
+| C9 quote post | PASS text labelled 0.9s | PASS text unlabelled 4.0s | PASS text labelled 3.9s | PASS text labelled 0.8s | PASS text labelled 0.6s | FAIL no quote text 0.5s |
+| C10 nonexistent post | PASS clean error 4.9s | FAIL 200 + login boilerplate 2.4s | FAIL login page as content 6.4s | PASS clean error (not_found) 2.1s | PASS clean error 10.1s | FAIL snippet crashes (TypeError) 2.0s |
+
+## Cases
+
+| | What | Link |
+|---|---|---|
+| C1 | Long post (3,301 chars) | https://x.com/karpathy/status/2109361546505966046 |
+| C2 | 22-post thread, from the first post | https://x.com/ramez/status/2123944723492782408 |
+| C3 | Same thread, from post 13 | https://x.com/ramez/status/2123944755180757336 |
+| C4 | Fan-out thread (1/..8/ all reply to the opener) | https://x.com/AhmedHeaklAI/status/2124869402634129901 |
+| C5 | Replies to C1, up to 100 | as C1 |
+| C6 | @NASA, latest 20 posts | https://x.com/NASA |
+| C7 | @NASA, 20 image posts saved as files | https://x.com/NASA |
+| C8 | Video post | https://x.com/karpathy/status/2125779541952246039 |
+| C9 | Quote post | https://x.com/rileybrown/status/2109427382926844165 |
+| C10 | Post that does not exist | https://x.com/jack/status/1999999999999999999 |
+
+## Scoring
+
+- C1: normalised (lowercase alphanumeric) match of the full text from fxtwitter, including the last 50 characters.
+- C2, C3: the first 35 normalised characters of each of the 23 posts from fxtwitter's `/2/thread` must appear, in order.
+- C4: fxtwitter's thread endpoint returns only 2 posts for a fan-out, so the reference is the opener plus the consecutively numbered 1/..8/ posts (and the author's 9/ reply) from a hand-checked run, kept in `truth/C4-reference.txt`.
+- C5: distinct replies returned. C6: posts returned (reposts count, as the profile shows them). C7: valid JPEG/PNG files on disk.
+- C10: pass means a clear error, not a login page or crash reported as a successful read.
+
+## Where unroll-x loses
+
+- **Speed on single posts.** Tools that make one fxtwitter call answer in 0.5-0.9 s; unroll-x takes 1.3 s (cache and status checks).
+- **Timelines are slow.** fxtwitter returns 18 items a page and ignores `count`, so 20 posts takes two pages. unroll-x took 20-27 s across runs (fxtwitter was answering in 3-10 s a call that day); x-post-reader took 5 s but stopped at 18.
+- **Output size.** A 23-post thread prints 12.7k characters against x-post-reader's 7.3k, mostly because unroll-x includes image links and the post URL for every post.
+- **Video.** x-tweet-fetcher returns every bitrate variant plus a thumbnail; unroll-x gives one video link (and the thumbnail with `--save-media`).
+
+## Competitor problems seen (so the table is not misread)
+
+- runesleo/x-reader and x-tweet-fetcher crash with `UnicodeEncodeError` when output is piped on Windows with the default cp1252 locale; the numbers above use `-X utf8`. runesleo returned X's login page as a successful read on C10.
+- x-post-reader suggests `--cursor` for more replies, but the CLI has no such option, so replies stop at 35.
+- daymade's no-key path (fxtwitter curl plus a one-liner, as its SKILL.md shows) prints text only and crashes on a missing post. Its other scripts need a Jina API key.
+- Jina's anonymous reader returns a logged-out page: part of the conversation, out of order from a middle post, no replies, 5 timeline posts, and HTTP 200 for a missing post.
+
+## Reproduce
+
+```
+# from this folder
+git clone --depth 1 https://github.com/runesleo/x-reader competitors/x-reader
+git clone --depth 1 https://github.com/ythx-101/x-tweet-fetcher competitors/x-tweet-fetcher
+git clone --depth 1 https://github.com/escape9th/x-post-reader competitors/x-post-reader
+python -m venv competitors/x-reader-venv/v && competitors/x-reader-venv/v/Scripts/python -m pip install ./competitors/x-reader
+python -I run_bench.py .          # writes raw/<tool>/<case>.txt and harness/runs.jsonl
+python -I -X utf8 score.py .      # writes results.json
+```
+
+The harness was written on Windows (`Scripts/python.exe` for the venv, `curl` on PATH); adjust the venv path on macOS or Linux. Live data moves, so reply and timeline counts will differ on another day.

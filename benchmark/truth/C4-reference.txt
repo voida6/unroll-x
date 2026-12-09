@@ -1,0 +1,99 @@
+# Thread by @AhmedHeaklAI - 10 posts
+
+## 1/10
+**@AhmedHeaklAI** (Ahmed Heakl ✈️ NeurIPS Sydney) · Mon Nov 23 14:15:18 +0000 2026
+Today we introduce Looped Weight-Space Programming! 🚀
+
+We asked Claude Opus 5.5 to solve hard mazes. It got only 26% right.
+
+Then we asked it to write a transformer that solves them, setting every weight directly.
+
+It took just 39 minutes and $19. No training.
+
+The model it wrote solves 100% of our test mazes. 🧵
+[photo] https://pbs.twimg.com/media/HX0NcgHa4AEx_jT.jpg?name=orig
+https://x.com/AhmedHeaklAI/status/2124869402634129901 (88 replies · 145 reposts · 37 quotes · 1874 likes · 1672 bookmarks · 109.9K views)
+
+## 2/10
+**@AhmedHeaklAI** (Ahmed Heakl ✈️ NeurIPS Sydney) · Mon Nov 23 14:16:01 +0000 2026 [reply to @AhmedHeaklAI]
+1/ This builds on Weight-Space Programming by @rikiyatakehi @jayden_teoh_ @a1zhang & @lateinteraction, who showed LLMs can read and edit neural weights directly.
+
+We asked something different: can an LLM write weights that implement a whole, reusable algorithm?
+https://x.com/AhmedHeaklAI/status/2124869581907107900 (3 replies · 2 reposts · 70 likes · 20 bookmarks · 8329 views)
+
+## 3/10
+**@AhmedHeaklAI** (Ahmed Heakl ✈️ NeurIPS Sydney) · Mon Nov 23 14:16:25 +0000 2026 [reply to @AhmedHeaklAI]
+2/ Claude wrote a looped transformer. One small block runs again and again, advancing a shortest-path search by one step per pass.
+
+The same weights solve 100% of our 100×100 test mazes, even though Claude only ever tested it on mazes up to 45×45.
+[gif] https://video.twimg.com/tweet_video/HX0NtCvawAAjo4h.mp4
+https://x.com/AhmedHeaklAI/status/2124869685279887717 (1 replies · 1 reposts · 68 likes · 20 bookmarks · 7267 views)
+
+## 4/10
+**@AhmedHeaklAI** (Ahmed Heakl ✈️ NeurIPS Sydney) · Mon Nov 23 14:16:40 +0000 2026 [reply to @AhmedHeaklAI]
+3/ Could gradient descent find the same solution?
+
+We trained Claude's architecture from random weights on the same mazes. It solved 0%.
+
+The best trained baseline, Energy-Based Reasoners, reached 93.5%.
+
+Curious to hear @ylecun's take on writing weights vs learning them.
+[photo] https://pbs.twimg.com/media/HX0NxGuaUAApWrQ.jpg?name=orig
+https://x.com/AhmedHeaklAI/status/2124869745711444474 (3 replies · 1 reposts · 60 likes · 15 bookmarks · 5746 views)
+
+## 5/10
+**@AhmedHeaklAI** (Ahmed Heakl ✈️ NeurIPS Sydney) · Mon Nov 23 14:16:53 +0000 2026 [reply to @AhmedHeaklAI]
+4/ Then we set a cap: fewer than 1,000 weights.
+
+Claude wrote a maze transformer with 928, and it still solves 100% of our test mazes.
+
+LDT, the best trained model on Maze-Hard, uses about 1,900× more weights.
+[photo] https://pbs.twimg.com/media/HX0N0bWasAAYB4c.jpg?name=orig
+https://x.com/AhmedHeaklAI/status/2124869803068522953 (1 replies · 44 likes · 4 bookmarks · 4869 views)
+
+## 6/10
+**@AhmedHeaklAI** (Ahmed Heakl ✈️ NeurIPS Sydney) · Mon Nov 23 14:17:05 +0000 2026 [reply to @AhmedHeaklAI]
+5/ Tower of Hanoi next, where reasoning models start to collapse around 7–8 disks.
+
+In 27 minutes, for about $5, Claude wrote a 3,686-weight transformer that plays all 1,048,575 moves of the 20-disk puzzle with zero mistakes.
+
+One tiny block, looped two million times!
+[photo] https://pbs.twimg.com/media/HX0N3VWaYAApKSv.jpg?name=orig
+https://x.com/AhmedHeaklAI/status/2124869852733362541 (1 replies · 57 likes · 11 bookmarks · 4341 views)
+
+## 7/10
+**@AhmedHeaklAI** (Ahmed Heakl ✈️ NeurIPS Sydney) · Mon Nov 23 14:17:14 +0000 2026 [reply to @AhmedHeaklAI]
+6/ Same approach on Sudoku-Extreme, GraphWalks with 1M-token prompts, and two BIG-Bench Extra Hard tasks: 100% on every test set we evaluated.
+
+The weights are readable too. Given only the weights, a fresh Claude session worked out the whole algorithm in about 2 minutes.
+[photo] https://pbs.twimg.com/media/HX0N5dQaIAATs6h.jpg?name=orig
+https://x.com/AhmedHeaklAI/status/2124869889655734514 (34 likes · 5 bookmarks · 3961 views)
+
+## 8/10
+**@AhmedHeaklAI** (Ahmed Heakl ✈️ NeurIPS Sydney) · Mon Nov 23 14:17:29 +0000 2026 [reply to @AhmedHeaklAI]
+7/ Perhaps the most interesting part: interpretability.
+
+What the transformer has learned is NOT a black box. Each weight is deliberately constructed to implement an algorithm.
+
+We can inspect the intermediate states, trace each step, and understand exactly how it reaches an answer.
+[photo] https://pbs.twimg.com/media/HX0N9GPbQAAWMVb.jpg?name=orig
+https://x.com/AhmedHeaklAI/status/2124869951857308133 (1 replies · 44 likes · 17 bookmarks · 3709 views)
+
+## 9/10
+**@AhmedHeaklAI** (Ahmed Heakl ✈️ NeurIPS Sydney) · Mon Nov 23 14:17:47 +0000 2026 [reply to @AhmedHeaklAI]
+8/ Our takeaway: an LLM that can't solve a problem directly may still write a tiny model that does.
+
+Blog: https://mbzuai-oryx.github.io/LoopedWSP/
+Demo: https://mbzuai-oryx.github.io/LoopedWSP/demo/maze.html
+Code: https://github.com/mbzuai-oryx/LoopedWSP
+
+With co-first author @Python8723, Abdelrahman Shaker, Fahad Khan and @KhanSalmanH.
+https://x.com/AhmedHeaklAI/status/2124870028034240699 (1 replies · 5 reposts · 3 quotes · 84 likes · 89 bookmarks · 4738 views)
+
+## 10/10
+**@AhmedHeaklAI** (Ahmed Heakl ✈️ NeurIPS Sydney) · Mon Nov 23 15:40:42 +0000 2026 [reply to @AhmedHeaklAI]
+@Python8723 @KhanSalmanH 9/ Claude Opus 5.5 is a co-author on this one, since it wrote every single weight by hand 😄 @AnthropicAI @claudeai
+https://x.com/AhmedHeaklAI/status/2124890894843388260 (2 replies · 35 likes · 4 bookmarks · 3650 views)
+
+---
+COMPLETE · via fxtwitter

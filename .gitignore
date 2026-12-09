@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.venv/
+media/
+benchmark/competitors/
+benchmark/raw/
+benchmark/harness/
+benchmark/cache/
+STATE.md
