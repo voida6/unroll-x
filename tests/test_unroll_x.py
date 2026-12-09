@@ -13,6 +13,13 @@ os.environ["UNROLLX_CACHE"] = tempfile.mkdtemp(prefix="unroll-x-test-")
 import unroll_x as xr  # noqa: E402
 
 
+def _no_network(url, **k):
+    raise AssertionError(f"offline tests must not fetch {url}")
+
+
+xr.http = _no_network  # every test is offline; a test that needs data mocks _fx / fx_conversation
+
+
 def fx_status(i, author="alice", text=None, reply_to=None, reply_author=None, **extra):
     s = {"id": str(i), "text": text or f"post {i}", "author": {"screen_name": author, "name": author.title()},
          "created_at": "Mon Dec 07 10:00:00 +0000 2026", "likes": 5, "replies": 1}
@@ -111,7 +118,7 @@ class Fallback(unittest.TestCase):
         def boom(*a, **k):
             raise xr.FetchError("down")
         syn = {"id": "7", "author": "alice", "text": "x" * 278, "url": "https://x.com/alice/status/7", "truncated": True}
-        with mock.patch.object(xr, "fx_conversation", boom), mock.patch.object(xr, "syndication_post", lambda t: dict(syn)), \
+        with mock.patch.object(xr, "_fx", boom), mock.patch.object(xr, "fx_conversation", boom), mock.patch.object(xr, "syndication_post", lambda t: dict(syn)), \
                 mock.patch.object(xr, "mirror_conversation", boom):
             p = xr.get_post("7", None)
         self.assertEqual(p["source"], "x-embed")
@@ -121,7 +128,7 @@ class Fallback(unittest.TestCase):
     def test_all_routes_fail_is_an_error_not_content(self):
         def boom(*a, **k):
             raise xr.FetchError("down")
-        with mock.patch.object(xr, "fx_conversation", boom), mock.patch.object(xr, "syndication_post", boom), \
+        with mock.patch.object(xr, "_fx", boom), mock.patch.object(xr, "fx_conversation", boom), mock.patch.object(xr, "syndication_post", boom), \
                 mock.patch.object(xr, "mirror_conversation", boom):
             out = io.StringIO()
             with redirect_stdout(out):
@@ -131,9 +138,18 @@ class Fallback(unittest.TestCase):
 
 
 class Output(unittest.TestCase):
+    def test_self_reply_gets_thread_position(self):
+        st = {"1": fx_status(1), "2": fx_status(2, reply_to=1), "3": fx_status(3, reply_to=2)}
+        fx = lambda path: {"status": st[path.rsplit("/", 1)[-1]], "code": 200}
+        with mock.patch.object(xr, "_fx", fx),                 mock.patch.object(xr, "fx_conversation", fake_conversations(st, {"3": ["1", "2", "3"]})):
+            p = xr.get_post("3", None)
+        self.assertEqual(p["thread_position"], 3)
+        self.assertIn("post 3 of a thread", xr.md_post(p))
+
     def test_markdown_status_line(self):
         st = {"100001": fx_status(100001, text="hello")}
-        with mock.patch.object(xr, "fx_conversation", fake_conversations(st, {"100001": ["100001"]})):
+        fx = lambda path: {"status": st[path.rsplit("/", 1)[-1]], "code": 200}
+        with mock.patch.object(xr, "_fx", fx), mock.patch.object(xr, "http", side_effect=AssertionError("network")):
             out = io.StringIO()
             with redirect_stdout(out):
                 xr.main(["post", "100001", "--fresh"])

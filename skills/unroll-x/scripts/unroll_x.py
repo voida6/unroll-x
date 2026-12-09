@@ -410,11 +410,16 @@ def get_post(tid, hint):
         return t
 
     def via_fx():
-        c = fx_conversation(tid, 0)
-        p = c["post"]
-        ids = [x["id"] for x in c["thread"]]
-        if len(ids) > 1 and tid in ids:
-            p["thread_position"] = [ids.index(tid) + 1, len(ids)]
+        # /2/status is ~3x faster and far smaller than /2/conversation; only a self-reply (a post inside
+        # someone's own thread) needs the conversation call, to say "post 3/7 of a thread"
+        p = _fx_post(_fx(f"/2/status/{tid}")["status"])
+        if p.get("replying_to") and (p.get("replying_to") or "").lower() == (p.get("author") or "").lower():
+            try:
+                ids = [x["id"] for x in fx_conversation(tid, 0)["thread"]]
+                if len(ids) > 1 and tid in ids:  # fxtwitter returns only the posts above, so no total
+                    p["thread_position"] = ids.index(tid) + 1
+            except FetchError as e:
+                log("thread position lookup failed:", e)
         p["source"] = "fxtwitter"
         return p
     return _chain(("fxtwitter", via_fx), ("x-embed", via_syndication),
@@ -525,8 +530,7 @@ def md_post(p, indent="", compact=False):
     if p.get("replying_to") and not compact:
         flags.append(f"reply to @{p['replying_to']}")
     if p.get("thread_position"):
-        a, b = p["thread_position"]
-        flags.append(f"post {a}/{b} of a thread - use `thread` for all")
+        flags.append(f"post {p['thread_position']} of a thread - use `thread` for all")
     head = f"**@{p.get('author')}**" + (f" ({p['name']})" if p.get("name") else "") + (f" · {p['created_at']}" if p.get("created_at") else "")
     lines = ([] if compact else [head + (f" [{'; '.join(flags)}]" if flags else "")]) + [p.get("text") or ""]
     if p.get("truncated"):
