@@ -10,7 +10,7 @@ root = Path(sys.argv[1]).resolve()
 raw = root / "raw"
 truth = Path(__file__).resolve().parent / "truth"
 TOOLS = ["ours", "jina", "runesleo", "xtf", "xpost", "daymade"]
-CASES = [f"C{i}" for i in range(1, 11)]
+CASES = [f"C{i}" for i in range(1, 12)]
 
 runs = {}
 for l in (root / "harness" / "runs.jsonl").read_text(encoding="utf-8").splitlines():
@@ -207,6 +207,49 @@ c10 = {
 }
 for t, (p, m, n) in c10.items():
     put(t, "C10", p, m, n)
+
+def _strings(x):
+    if isinstance(x, str):
+        yield x
+    elif isinstance(x, dict):
+        for v in x.values():
+            yield from _strings(v)
+    elif isinstance(x, list):
+        for v in x:
+            yield from _strings(v)
+
+
+# ---- C11 X Article: every text block (paragraphs, headings, list items), every code block, and the cover image
+art = json.loads((truth / "C11.json").read_text(encoding="utf-8"))["status"]["article"]
+mk11 = [mk(b["text"]) for b in art["content"]["blocks"] if b["type"] != "atomic" and len(norm(b["text"])) >= 8]
+code11 = []
+for e in art["content"]["entityMap"]:
+    v = e.get("value", e)
+    if v.get("type") == "MARKDOWN":
+        body = v["data"]["markdown"].strip().strip("`")
+        body = body.split("\n", 1)[1] if "\n" in body else body  # drop ```lang line
+        code11.append(mk(body))
+cover = art["cover_media"]["media_info"]["original_img_url"].rsplit("/", 1)[-1].split(".")[0]
+for t in TOOLS:
+    o = out(t, "C11")
+    try:  # JSON printers: score the decoded strings, not escaped "\n" sequences
+        o = "\n".join(_strings(json.loads(o)))
+    except ValueError:
+        pass
+    o = re.sub(r"\]\([^)\s]*\)", "]", o)  # drop markdown link targets so linked words match
+    no, at, n, inorder = norm(o), 0, 0, True
+    for m in mk11:  # sequential: each block must appear after the previous one found
+        i = no.find(m, at)
+        if i < 0:
+            inorder = inorder and m not in no
+            continue
+        n, at = n + 1, i + len(m)
+    nc = sum(1 for m in code11 if m and m in norm(o))
+    cv = cover in out(t, "C11")
+    ok = n >= 0.98 * len(mk11) and inorder and nc == len(code11)
+    put(t, "C11", ok, f"{n}/{len(mk11)} text blocks{' in order' if inorder else ' OUT OF ORDER'}, {nc}/{len(code11)} code blocks, cover image link: {'yes' if cv else 'no'}; output {len(out(t, 'C11'))} chars", "")
+    res[t]["C11"]["output_chars"] = len(out(t, "C11"))
+res["daymade"]["C11"]["note"] = "documented snippet prints tweet.text, which is empty for an Article; the SKILL describes tweet.article.content.blocks in prose but gives no command"
 
 # ---- fill: single-post tools on thread cases get notes
 for t in ("runesleo", "xtf", "daymade"):

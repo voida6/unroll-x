@@ -5,65 +5,72 @@
       "C1": {
         "pass": true,
         "measure": "3301/3301 body chars (100.0%), tail present: yes; output 6541 chars",
-        "seconds": 1.31,
+        "seconds": 0.62,
         "note": "",
         "output_chars": 6541
       },
       "C2": {
         "pass": true,
         "measure": "22/22 numbered posts + follow-up, in order: yes; output 12746 chars",
-        "seconds": 3.42,
+        "seconds": 2.73,
         "note": "",
         "output_chars": 12746
       },
       "C3": {
         "pass": true,
         "measure": "22/22 numbered posts + follow-up, in order: yes; output 12746 chars",
-        "seconds": 5.0,
+        "seconds": 3.02,
         "note": "",
         "output_chars": 12746
       },
       "C4": {
         "pass": true,
         "measure": "9/9 (opener + 1/..8/) + 9/ post, in order: yes",
-        "seconds": 2.78,
+        "seconds": 2.19,
         "note": ""
       },
       "C5": {
         "pass": true,
         "measure": "105 distinct replies (cap 100; --pages 3)",
-        "seconds": 4.7,
+        "seconds": 5.84,
         "note": "output says 'PARTIAL: more replies exist (use --pages)'"
       },
       "C6": {
         "pass": true,
         "measure": "20 posts (of 20 requested; 10 are reposts)",
-        "seconds": 26.7,
+        "seconds": 7.79,
         "note": "first call took ~20 s"
       },
       "C7": {
         "pass": true,
         "measure": "28 local image files (valid JPEG/PNG) from 20 posts",
-        "seconds": 11.72,
+        "seconds": 12.91,
         "note": "includes video thumbnails (_thumb) and multi-photo posts"
       },
       "C8": {
         "pass": true,
         "measure": "video URL: yes, thumbnail: no",
-        "seconds": 2.15,
+        "seconds": 0.61,
         "note": ""
       },
       "C9": {
         "pass": true,
         "measure": "quoted text returned: yes, labelled as quote",
-        "seconds": 0.94,
+        "seconds": 0.61,
         "note": ""
       },
       "C10": {
         "pass": true,
         "measure": "clean error, exit 1: 'could not read it - fxtwitter 404 | x-embed 404 | mirror failed'",
-        "seconds": 4.92,
+        "seconds": 7.2,
         "note": ""
+      },
+      "C11": {
+        "pass": true,
+        "measure": "84/84 text blocks in order, 21/21 code blocks, cover image link: yes; output 27910 chars",
+        "seconds": 0.57,
+        "note": "",
+        "output_chars": 27910
       }
     },
     "jina": {
@@ -129,6 +136,13 @@
         "measure": "rc 0, 1,910 chars of login-wall boilerplate; only signal is page Title 'Post Not Found - X | 404 Error'",
         "seconds": 2.43,
         "note": "no machine-readable error; an agent must notice the title"
+      },
+      "C11": {
+        "pass": false,
+        "measure": "78/84 text blocks in order, 21/21 code blocks, cover image link: yes; output 28714 chars",
+        "seconds": 4.12,
+        "note": "",
+        "output_chars": 28714
       }
     },
     "runesleo": {
@@ -194,6 +208,13 @@
         "measure": "rc 0, returned 779 chars of the X login page ('Continue with Google ...') as if content (fetch_method x_article_jina)",
         "seconds": 6.43,
         "note": "garbage returned as a successful read; no error"
+      },
+      "C11": {
+        "pass": false,
+        "measure": "0/84 text blocks in order, 0/21 code blocks, cover image link: no; output 1250 chars",
+        "seconds": 7.3,
+        "note": "",
+        "output_chars": 1250
       }
     },
     "xtf": {
@@ -259,6 +280,13 @@
         "measure": "clean error, exit 1: JSON {error_code: 'not_found'}",
         "seconds": 2.1,
         "note": ""
+      },
+      "C11": {
+        "pass": true,
+        "measure": "84/84 text blocks in order, 21/21 code blocks, cover image link: yes; output 28325 chars",
+        "seconds": 0.63,
+        "note": "",
+        "output_chars": 28325
       }
     },
     "xpost": {
@@ -324,6 +352,13 @@
         "measure": "clean error, exit 1: 'all tweet sources failed' with 404s listed",
         "seconds": 10.05,
         "note": "message is noisy (vxtwitter JSON-decode error) but unambiguous"
+      },
+      "C11": {
+        "pass": false,
+        "measure": "84/84 text blocks in order, 0/21 code blocks, cover image link: no; output 5601 chars",
+        "seconds": 0.76,
+        "note": "",
+        "output_chars": 5601
       }
     },
     "daymade": {
@@ -389,6 +424,13 @@
         "measure": "documented snippet crashes: TypeError 'NoneType' not subscriptable (traceback); the 404 JSON from curl is swallowed by the pipe",
         "seconds": 2.03,
         "note": "raw curl returns {code:404,NOT_FOUND}; the failure is in the SKILL's own python one-liner"
+      },
+      "C11": {
+        "pass": false,
+        "measure": "0/84 text blocks in order, 0/21 code blocks, cover image link: no; output 32 chars",
+        "seconds": 0.65,
+        "note": "documented snippet prints tweet.text, which is empty for an Article; the SKILL describes tweet.article.content.blocks in prose but gives no command",
+        "output_chars": 32
       }
     }
   },

@@ -1,4 +1,4 @@
-"""Benchmark runner. Usage: py -I run_bench.py <bench_root> [tool ...]
+"""Benchmark runner. Usage: py -I run_bench.py <bench_root> [tool ...] [case ...]  (e.g. ours C11)
 Runs every (tool, case) once, ~1s apart, saves raw output + timing to <root>/raw and <root>/harness/runs.jsonl.
 """
 import json
@@ -9,7 +9,8 @@ import time
 from pathlib import Path
 
 root = Path(sys.argv[1]).resolve()
-only = set(sys.argv[2:])
+only = {a for a in sys.argv[2:] if not a.startswith("C")}
+only_cases = {a for a in sys.argv[2:] if a.startswith("C")}
 comp = root / "competitors"
 raw = root / "raw"
 OURS = str(Path(__file__).resolve().parent.parent / "skills" / "unroll-x" / "scripts" / "unroll_x.py")
@@ -30,6 +31,7 @@ U = {
     "C8": "https://x.com/karpathy/status/2125779541952246039",
     "C9": "https://x.com/rileybrown/status/2109427382926844165",
     "C10": "https://x.com/jack/status/1999999999999999999",
+    "C11": "https://x.com/dabit3/status/2009131298250428923",
 }
 ids = {k: v.rsplit("/", 1)[-1] for k, v in U.items()}
 users = {k: v.split("/")[3] for k, v in U.items()}
@@ -48,7 +50,7 @@ def cmds(tool, c):
     u = U[c]
     if tool == "ours":
         base = [sys.executable, "-I", OURS]
-        if c in ("C1", "C8", "C9", "C10"):
+        if c in ("C1", "C8", "C9", "C10", "C11"):
             return base + ["post", u, "--fresh"]
         if c in ("C2", "C3", "C4"):
             return base + ["thread", u, "--fresh"]
@@ -71,7 +73,7 @@ def cmds(tool, c):
         return [sys.executable, "-I", "-X", "utf8", XTF, "--url", u]
     if tool == "xpost":
         base = [sys.executable, "-I", XPOST]
-        if c in ("C1", "C8", "C9", "C10"):
+        if c in ("C1", "C8", "C9", "C10", "C11"):
             return base + ["tweet", u]
         if c in ("C2", "C3", "C4"):
             return base + ["thread", u]
@@ -101,6 +103,8 @@ for t in TOOLS:
         continue
     (raw / t).mkdir(parents=True, exist_ok=True)
     for c in CASES:
+        if only_cases and c not in only_cases:
+            continue
         cmd = cmds(t, c)
         rec = {"tool": t, "case": c}
         rp = raw / t / f"{c}.txt"

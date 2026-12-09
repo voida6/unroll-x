@@ -15,7 +15,7 @@ Most no-login X readers wrap the same free backend (fxtwitter) and stop at a sin
 - **Whole threads from any post.** Link the middle post and you still get the full thread, in order. It follows chains (1 -> 2 -> 3) and fan-outs (2/, 3/, 4/ all replying to the opener).
 - **It tells you what is missing.** Every result ends with `COMPLETE` or `PARTIAL: <reasons>` (long post cut short, more replies on later pages, fewer posts than asked, stale cache), so an agent does not summarise half a thread as the whole thing.
 - **Images an agent can see.** `--save-media DIR` downloads full-size images and video thumbnails. Alt text is printed inline, so often the agent does not need the image at all.
-- **X Articles in full.** Long-form Articles come back as markdown (headings, lists, code, links) with their images; other no-login readers often return an empty post.
+- **X Articles in full.** Long-form Articles come back as markdown (headings, lists, fenced code, links), and `--save-media` saves their images. Of five other no-login readers, only x-tweet-fetcher also returns the whole Article; the rest give an empty post, a login page, or the text without its code blocks.
 - **Replies and timelines**, paged, with `--media-only` for image accounts.
 - **Survives outages.** fxtwitter, then X's embed endpoint, then Nitter mirrors. A cut-off embed is flagged, not passed off as the full post.
 - **Polite and cached.** Per-host rate limiting and an on-disk cache; if every route is down you get the last good copy, labelled stale.
@@ -23,7 +23,7 @@ Most no-login X readers wrap the same free backend (fxtwitter) and stop at a sin
 
 ## Benchmark
 
-Ten real cases, run against five other no-login readers on 2026-12-09. Full table, method and reproduce steps: [benchmark/](benchmark/README.md).
+Eleven real cases, run against five other no-login readers on 2026-12-09. Full table, method and reproduce steps: [benchmark/](benchmark/README.md).
 
 | Case | unroll-x | x-post-reader | x-tweet-fetcher | runesleo/x-reader | Jina Reader | daymade |
 |---|---|---|---|---|---|---|
@@ -37,10 +37,11 @@ Ten real cases, run against five other no-login readers on 2026-12-09. Full tabl
 | Video post | link | link | link + variants | none | none | none |
 | Quote post | yes | yes | yes | yes | unlabelled | no |
 | Missing post | clean error | clean error | clean error | login page as content | login page as content | crash |
-| **Passed** | **10/10** | 6 | 4 (+3 n/a) | 2 | 2 | 1 |
+| X Article (84 blocks, 21 code) | full | text, no code | full | login page | 78/84 | empty |
+| **Passed** | **11/11** | 6 | 5 (+3 n/a) | 2 | 2 | 1 |
 | Says when a result is partial | yes | partly | no | partly | no | no |
 
-Where it loses: single posts take 1.3 s against 0.5-0.9 s for one-call tools; a 20-post timeline takes 20+ s because fxtwitter pages are slow; and a thread prints about 1.7x the characters of x-post-reader, mostly image links and per-post URLs. Details in the benchmark notes.
+Where it loses: reporting a missing post takes about 7 s (it retries fxtwitter's false 404s and tries two fallbacks); a 20-post timeline takes 8-27 s because fxtwitter pages are slow; and a thread prints about 1.7x the characters of x-post-reader, mostly image links and per-post URLs. On X Articles it ties x-tweet-fetcher. Details in the benchmark notes.
 
 ## Install
 
