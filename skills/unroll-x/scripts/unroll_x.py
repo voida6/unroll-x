@@ -241,11 +241,11 @@ def _fx_post(s):
     return {k: v for k, v in t.items() if v not in (None, [], {})}
 
 
-def _fx(path):
+def _fx(path, retry404=True):
     try:
         raw = http(FX + path)
     except FetchError as e:
-        if e.status != 404:
+        if e.status != 404 or not retry404:
             raise
         # fxtwitter returns spurious 404s for real accounts/posts under load (seen 2026-12-09); retry once
         log(f"fxtwitter 404 on {path}; retrying once")
@@ -440,8 +440,8 @@ def mirror_user(handle, n, media_only):
 
 # ------------------------------------------------------------------ commands with fallback chains
 
-def _chain(*attempts):
-    errs = []
+def _chain(*attempts, _prior=()):
+    errs = list(_prior)
     for name, fn in attempts:
         try:
             return fn()
@@ -466,10 +466,10 @@ def get_post(tid, hint):
         t["source"] = "x-embed"
         return t
 
-    def via_fx():
+    def via_fx(retry404=True):
         # /2/status is ~3x faster and far smaller than /2/conversation; only a self-reply (a post inside
         # someone's own thread) needs the conversation call, to say "post 3/7 of a thread"
-        p = _fx_post(_fx(f"/2/status/{tid}")["status"])
+        p = _fx_post(_fx(f"/2/status/{tid}", retry404)["status"])
         if p.get("replying_to") and (p.get("replying_to") or "").lower() == (p.get("author") or "").lower():
             try:
                 ids = [x["id"] for x in fx_conversation(tid, 0)["thread"]]
@@ -479,8 +479,33 @@ def get_post(tid, hint):
                 log("thread position lookup failed:", e)
         p["source"] = "fxtwitter"
         return p
-    return _chain(("fxtwitter", via_fx), ("x-embed", via_syndication),
-                  ("mirror", lambda: dict(mirror_conversation(tid, hint, 0)["post"], source="mirror")))
+
+    # A missing post used to cost ~7 s (fx 404, sleep + retry, embed, mirrors). Now: fx once, then the fast embed
+    # endpoint; only if both say 404 is fxtwitter retried (its 404s are sometimes spurious), and if that is a 404
+    # too, two independent sources agree and the slow mirrors are skipped.
+    errs = []
+    try:
+        return via_fx(retry404=False)
+    except FetchError as e:
+        log(f"fxtwitter failed: {e}")
+        errs.append(f"fxtwitter: {e}")
+        fx404 = e.status == 404
+    try:
+        return via_syndication()
+    except FetchError as e:
+        log(f"x-embed failed: {e}")
+        errs.append(f"x-embed: {e}")
+        embed404 = e.status == 404
+    if fx404:
+        try:
+            time.sleep(0.5)
+            return via_fx(retry404=False)
+        except FetchError as e:
+            log(f"fxtwitter retry failed: {e}")
+            if e.status == 404 and embed404:
+                raise FetchError("not found on any route - deleted, protected, suspended, or a wrong link/id", 404)
+    return _chain(("mirror", lambda: dict(mirror_conversation(tid, hint, 0)["post"], source="mirror")),
+                  _prior=errs)
 
 
 def fx_thread(tid, max_fetches=40):

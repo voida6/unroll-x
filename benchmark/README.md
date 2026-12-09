@@ -15,7 +15,7 @@ Cells: verdict, measured value, wall-clock seconds, and `out` = characters print
 | C7 20 image posts as local files | PASS 28 files 12.9s | FAIL 0 files 0.5s | FAIL 0 files | N/A (needs Nitter) | FAIL 0 files 1.4s | FAIL 0 files |
 | C8 video post | PASS video 0.6s | FAIL none 6.3s | FAIL none 3.7s | PASS video+thumb 0.8s | PASS video 0.6s | FAIL none 0.5s |
 | C9 quote post | PASS text labelled 0.6s | PASS text unlabelled 4.0s | PASS text labelled 3.9s | PASS text labelled 0.8s | PASS text labelled 0.6s | FAIL no quote text 0.5s |
-| C10 nonexistent post | PASS clean error 7.2s | FAIL 200 + login boilerplate 2.4s | FAIL login page as content 6.4s | PASS clean error (not_found) 2.1s | PASS clean error 10.1s | FAIL snippet crashes (TypeError) 2.0s |
+| C10 nonexistent post | PASS clean error 4.2s | FAIL 200 + login boilerplate 2.4s | FAIL login page as content 6.4s | PASS clean error (not_found) 2.1s | PASS clean error 10.1s | FAIL snippet crashes (TypeError) 2.0s |
 | C11 X Article (84 text blocks, 21 code blocks) | PASS 84/84 + 21/21 code, out 27910 0.6s | FAIL 78/84, 21/21 code 4.1s | FAIL login page (0/84) 7.3s | PASS 84/84 + 21/21 code, out 28325 0.6s | FAIL 84/84, 0/21 code 0.8s | FAIL empty (0/84) 0.7s |
 
 ## Cases
@@ -45,7 +45,7 @@ Cells: verdict, measured value, wall-clock seconds, and `out` = characters print
 
 ## Where unroll-x loses
 
-- **Missing posts are slow to report.** 7.2 s, against 2.1 s for x-tweet-fetcher: unroll-x retries fxtwitter's 404 (it gives false 404s for real posts) and then tries the embed endpoint and a mirror before giving up.
+- **Missing posts are slower to report.** 4.2 s, against 2.1 s for x-tweet-fetcher: unroll-x checks X's embed endpoint and retries fxtwitter once (fxtwitter gives false 404s for real posts) before saying not found. It skips the Nitter mirrors when both agree; before that change it took 7.2 s.
 - **Timelines are slow.** fxtwitter returns 18 items a page and ignores `count`, so 20 posts takes two pages. unroll-x took 8-27 s across runs (fxtwitter answers in 1-10 s a call depending on the hour); x-post-reader took 5 s but stopped at 18.
 - **Output size.** A 23-post thread prints 12.7k characters against x-post-reader's 7.3k, mostly because unroll-x includes image links and the post URL for every post.
 - **X Articles: a tie, not a win.** x-tweet-fetcher also returns the full Article (as one JSON text field plus image list). unroll-x's edge there is markdown structure (headings, lists, fenced code) and `--save-media` for the Article's images.

@@ -140,7 +140,7 @@ class Fallback(unittest.TestCase):
 class Output(unittest.TestCase):
     def test_self_reply_gets_thread_position(self):
         st = {"1": fx_status(1), "2": fx_status(2, reply_to=1), "3": fx_status(3, reply_to=2)}
-        fx = lambda path: {"status": st[path.rsplit("/", 1)[-1]], "code": 200}
+        fx = lambda path, *a: {"status": st[path.rsplit("/", 1)[-1]], "code": 200}
         with mock.patch.object(xr, "_fx", fx),                 mock.patch.object(xr, "fx_conversation", fake_conversations(st, {"3": ["1", "2", "3"]})):
             p = xr.get_post("3", None)
         self.assertEqual(p["thread_position"], 3)
@@ -148,13 +148,27 @@ class Output(unittest.TestCase):
 
     def test_markdown_status_line(self):
         st = {"100001": fx_status(100001, text="hello")}
-        fx = lambda path: {"status": st[path.rsplit("/", 1)[-1]], "code": 200}
+        fx = lambda path, *a: {"status": st[path.rsplit("/", 1)[-1]], "code": 200}
         with mock.patch.object(xr, "_fx", fx), mock.patch.object(xr, "http", side_effect=AssertionError("network")):
             out = io.StringIO()
             with redirect_stdout(out):
                 xr.main(["post", "100001", "--fresh"])
         self.assertIn("hello", out.getvalue())
         self.assertIn("COMPLETE", out.getvalue().splitlines()[-1])
+
+    def test_missing_post_skips_mirrors_when_fx_and_embed_agree(self):
+        calls = []
+
+        def nf(name):
+            def f(*a, **k):
+                calls.append(name)
+                raise xr.FetchError("HTTP 404", 404)
+            return f
+        with mock.patch.object(xr, "_fx", nf("fx")), mock.patch.object(xr, "syndication_post", nf("embed")),                 mock.patch.object(xr, "mirror_conversation", nf("mirror")), mock.patch.object(xr.time, "sleep", lambda s: None):
+            with self.assertRaises(xr.FetchError) as cm:
+                xr.get_post("5", None)
+        self.assertEqual(calls, ["fx", "embed", "fx"])
+        self.assertEqual(cm.exception.status, 404)
 
     def test_all_routes_404_says_not_found(self):
         def boom(*a, **k):

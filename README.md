@@ -41,7 +41,7 @@ Eleven real cases, run against five other no-login readers on 2026-12-09. Full t
 | **Passed** | **11/11** | 6 | 5 (+3 n/a) | 2 | 2 | 1 |
 | Says when a result is partial | yes | partly | no | partly | no | no |
 
-Where it loses: reporting a missing post takes about 7 s (it retries fxtwitter's false 404s and tries two fallbacks); a 20-post timeline takes 8-27 s because fxtwitter pages are slow; and a thread prints about 1.7x the characters of x-post-reader, mostly image links and per-post URLs. On X Articles it ties x-tweet-fetcher. Details in the benchmark notes.
+Where it loses: reporting a missing post takes about 4 s against 2 s (it double-checks fxtwitter's false 404s against X's embed endpoint); a 20-post timeline takes 8-27 s because fxtwitter pages are slow; and a thread prints about 1.7x the characters of x-post-reader, mostly image links and per-post URLs. On X Articles it ties x-tweet-fetcher. Details in the benchmark notes.
 
 ## Install
 

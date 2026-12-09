@@ -61,8 +61,8 @@
       },
       "C10": {
         "pass": true,
-        "measure": "clean error, exit 1: 'could not read it - fxtwitter 404 | x-embed 404 | mirror failed'",
-        "seconds": 7.2,
+        "measure": "clean error, exit 1: 'could not read it - not found on any route - deleted, protected, suspended, or a wrong link/id'",
+        "seconds": 4.18,
         "note": ""
       },
       "C11": {

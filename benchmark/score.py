@@ -195,7 +195,7 @@ for t in TOOLS:
 
 # ---- C10 (judged on rc + content)
 c10 = {
-    "ours": (True, "clean error, exit 1: 'could not read it - fxtwitter 404 | x-embed 404 | mirror failed'", ""),
+    "ours": (True, "clean error, exit 1: 'could not read it - not found on any route - deleted, protected, suspended, or a wrong link/id'", ""),
     "jina": (False, "rc 0, 1,910 chars of login-wall boilerplate; only signal is page Title 'Post Not Found - X | 404 Error'",
              "no machine-readable error; an agent must notice the title"),
     "runesleo": (False, "rc 0, returned 779 chars of the X login page ('Continue with Google ...') as if content (fetch_method x_article_jina)",
