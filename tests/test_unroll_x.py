@@ -165,5 +165,35 @@ class Output(unittest.TestCase):
         self.assertEqual(cm.exception.status, 404)
 
 
+class Articles(unittest.TestCase):
+    def test_article_becomes_markdown_with_images(self):
+        art = {"title": "Guide", "cover_media": {"media_info": {"original_img_url": "https://pbs.twimg.com/media/C.jpg"}},
+               "media_entities": [{"media_id": "55", "media_info": {"original_img_url": "https://pbs.twimg.com/media/M.jpg"}}],
+               "content": {"entityMap": [
+                   {"key": "0", "value": {"type": "LINK", "data": {"url": "https://example.com"}}},
+                   {"key": "1", "value": {"type": "MEDIA", "data": {"mediaItems": [{"mediaId": "55"}]}}},
+                   {"key": "2", "value": {"type": "MARKDOWN", "data": {"markdown": "```py\nprint(1)\n```"}}},
+                   {"key": "3", "value": {"type": "DIVIDER", "data": {}}}],
+                   "blocks": [
+                       {"type": "unstyled", "text": "Read the docs now", "entityRanges": [{"key": 0, "offset": 9, "length": 4}]},
+                       {"type": "header-two", "text": "Steps", "entityRanges": []},
+                       {"type": "ordered-list-item", "text": "one", "entityRanges": []},
+                       {"type": "ordered-list-item", "text": "two", "entityRanges": []},
+                       {"type": "atomic", "text": " ", "entityRanges": [{"key": 1, "offset": 0, "length": 1}]},
+                       {"type": "atomic", "text": " ", "entityRanges": [{"key": 2, "offset": 0, "length": 1}]},
+                       {"type": "atomic", "text": " ", "entityRanges": [{"key": 3, "offset": 0, "length": 1}]}]}}
+        p = xr._fx_post(fx_status(9, text="", article=art))
+        body = p["article"]["text"]
+        self.assertEqual(p["article"]["title"], "Guide")
+        self.assertIn("Read the [docs](https://example.com) now", body)
+        self.assertIn("### Steps", body)
+        self.assertIn("1. one\n2. two", body)
+        self.assertIn("[image 2] https://pbs.twimg.com/media/M.jpg", body)
+        self.assertIn("print(1)", body)
+        self.assertIn("\n---", body)
+        self.assertEqual([m["url"] for m in p["media"]], ["https://pbs.twimg.com/media/C.jpg", "https://pbs.twimg.com/media/M.jpg"])
+        self.assertIn("[X Article] Guide", xr.md_post(p))
+
+
 if __name__ == "__main__":
     unittest.main()

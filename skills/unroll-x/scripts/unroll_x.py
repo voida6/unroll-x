@@ -164,6 +164,58 @@ def _media(lst):
     return out
 
 
+def _article(a):
+    """X Article (long-form post) -> (title, markdown body, images). fxtwitter sends the body as Draft.js
+    blocks; images arrive as MEDIA entities pointing into media_entities, the cover separately."""
+    content = a.get("content") or {}
+    em = content.get("entityMap") or {}
+    ents = {str(e.get("key")): e.get("value") or {} for e in em} if isinstance(em, list) else {str(k): v for k, v in em.items()}
+    img_by_id = {str(m.get("media_id")): (m.get("media_info") or {}).get("original_img_url")
+                 for m in a.get("media_entities") or []}
+    images = []
+    cover = ((a.get("cover_media") or {}).get("media_info") or {}).get("original_img_url")
+    if cover:
+        images.append({"type": "photo", "url": cover, "alt": "article cover"})
+    out, n = [], 0
+    for b in content.get("blocks") or []:
+        kind, text = b.get("type") or "unstyled", b.get("text") or ""
+        ranges = [(r.get("offset", 0), r.get("length", 0), ents.get(str(r.get("key"))) or {}) for r in b.get("entityRanges") or []]
+        if kind == "atomic":
+            for _, _, e in ranges:
+                t, data = e.get("type"), e.get("data") or {}
+                if t == "MARKDOWN" and data.get("markdown"):
+                    out.append(data["markdown"].strip())
+                elif t == "DIVIDER":
+                    out.append("---")
+                elif t == "MEDIA":
+                    for it in data.get("mediaItems") or []:
+                        url = img_by_id.get(str(it.get("mediaId")))
+                        if url:
+                            images.append({"type": "photo", "url": url})
+                            out.append(f"[image {len(images)}] {url}")
+                elif t == "TWEET" and data.get("tweetId"):
+                    out.append(f"[embedded post] https://x.com/i/status/{data['tweetId']}")
+                elif data.get("url"):
+                    out.append(data["url"])
+            continue
+        for off, ln, e in sorted(ranges, key=lambda r: -r[0]):  # links, right to left so offsets stay valid
+            url = (e.get("data") or {}).get("url")
+            if e.get("type") == "LINK" and url and ln:
+                text = f"{text[:off]}[{text[off:off + ln]}]({url}){text[off + ln:]}"
+        n = n + 1 if kind == "ordered-list-item" else 0
+        prefix = {"header-one": "## ", "header-two": "### ", "header-three": "#### ", "blockquote": "> ",
+                  "unordered-list-item": "- ", "ordered-list-item": f"{n}. ", "code-block": "    "}.get(kind, "")
+        if text.strip():
+            out.append(prefix + text.strip())
+    body, prev = [], None
+    for ln in out:  # list items stay together; everything else gets a blank line between
+        if body and not (prev and ln[:2] in ("- ",) and prev[:2] == "- ") and not (re.match(r"\d+\. ", ln) and re.match(r"\d+\. ", prev or "")):
+            body.append("")
+        body.append(ln)
+        prev = ln
+    return a.get("title") or "", "\n".join(body), images
+
+
 def _fx_post(s):
     a = s.get("author") or {}
     q, rt, rp = s.get("quote"), s.get("replying_to"), s.get("reposted_by")
@@ -179,6 +231,11 @@ def _fx_post(s):
          "media": _media((s.get("media") or {}).get("all")),
          "quote": _fx_post(q) if isinstance(q, dict) else None,
          "community_note": (cn.get("text") if isinstance(cn, dict) else cn) or None}
+    if isinstance(s.get("article"), dict):
+        title, body, imgs = _article(s["article"])
+        t["article"] = {"title": title, "text": body}
+        t["media"] = (t.get("media") or []) + imgs
+        t["long"] = True
     if isinstance(poll, dict) and poll.get("choices"):
         t["poll"] = [{"label": c.get("label"), "pct": c.get("percentage")} for c in poll["choices"]]
     return {k: v for k, v in t.items() if v not in (None, [], {})}
@@ -533,6 +590,9 @@ def md_post(p, indent="", compact=False):
         flags.append(f"post {p['thread_position']} of a thread - use `thread` for all")
     head = f"**@{p.get('author')}**" + (f" ({p['name']})" if p.get("name") else "") + (f" · {p['created_at']}" if p.get("created_at") else "")
     lines = ([] if compact else [head + (f" [{'; '.join(flags)}]" if flags else "")]) + [p.get("text") or ""]
+    if p.get("article"):
+        art = p["article"]
+        lines += [f"[X Article] {art.get('title') or ''}".rstrip(), "", art.get("text") or "", "", "[end of article]"]
     if p.get("truncated"):
         lines.append("[TRUNCATED: long post; only the first ~280 chars were reachable]")
     for c in p.get("poll") or []:

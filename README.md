@@ -15,6 +15,7 @@ Most no-login X readers wrap the same free backend (fxtwitter) and stop at a sin
 - **Whole threads from any post.** Link the middle post and you still get the full thread, in order. It follows chains (1 -> 2 -> 3) and fan-outs (2/, 3/, 4/ all replying to the opener).
 - **It tells you what is missing.** Every result ends with `COMPLETE` or `PARTIAL: <reasons>` (long post cut short, more replies on later pages, fewer posts than asked, stale cache), so an agent does not summarise half a thread as the whole thing.
 - **Images an agent can see.** `--save-media DIR` downloads full-size images and video thumbnails. Alt text is printed inline, so often the agent does not need the image at all.
+- **X Articles in full.** Long-form Articles come back as markdown (headings, lists, code, links) with their images; other no-login readers often return an empty post.
 - **Replies and timelines**, paged, with `--media-only` for image accounts.
 - **Survives outages.** fxtwitter, then X's embed endpoint, then Nitter mirrors. A cut-off embed is flagged, not passed off as the full post.
 - **Polite and cached.** Per-host rate limiting and an on-disk cache; if every route is down you get the last good copy, labelled stale.
