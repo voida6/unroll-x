@@ -7,3 +7,4 @@ benchmark/raw/
 benchmark/harness/
 benchmark/cache/
 STATE.md
+design/
