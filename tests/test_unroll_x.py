@@ -237,5 +237,37 @@ class VersionTest(unittest.TestCase):
             self.assertEqual(json.load(f)["version"], xr.__version__)
 
 
+class TimelineTest(unittest.TestCase):
+    def _fake_fx(self, authors, calls):
+        def fx(path, retry404=True):
+            calls.append(path)
+            if path.startswith("/2/profile/alice/statuses"):
+                res = []
+                for i, a in enumerate(authors):
+                    st = fx_status(100 + i, author=a)
+                    st["author"]["followers"] = 7
+                    res.append(st)
+                return {"code": 200, "results": res, "cursor": {}}
+            if path == "/2/profile/alice":
+                return {"code": 200, "user": {"screen_name": "alice", "name": "Alice", "followers": 9}}
+            raise AssertionError(path)
+        return fx
+
+    def test_profile_comes_from_timeline_posts(self):
+        calls = []
+        with mock.patch.object(xr, "_fx", self._fake_fx(["bob", "Alice", "alice"], calls)):
+            d = xr.fx_user("alice", 3, False)
+        self.assertEqual(calls, ["/2/profile/alice/statuses"])  # one call, no separate profile fetch
+        self.assertEqual(d["profile"]["followers"], 7)
+        self.assertEqual(len(d["posts"]), 3)
+
+    def test_reposts_only_falls_back_to_profile_call(self):
+        calls = []
+        with mock.patch.object(xr, "_fx", self._fake_fx(["bob", "carol"], calls)):
+            d = xr.fx_user("alice", 2, False)
+        self.assertEqual(calls, ["/2/profile/alice/statuses", "/2/profile/alice"])
+        self.assertEqual(d["profile"]["followers"], 9)
+
+
 if __name__ == "__main__":
     unittest.main()

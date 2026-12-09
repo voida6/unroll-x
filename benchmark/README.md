@@ -46,7 +46,7 @@ Cells: verdict, measured value, wall-clock seconds, and `out` = characters print
 ## Where unroll-x loses
 
 - **Missing posts are slower to report.** 4.2 s, against 2.1 s for x-tweet-fetcher: unroll-x checks X's embed endpoint and retries fxtwitter once (fxtwitter gives false 404s for real posts) before saying not found. It skips the Nitter mirrors when both agree; before that change it took 7.2 s.
-- **Timelines are slow.** fxtwitter returns 18 items a page and ignores `count`, so 20 posts takes two pages. unroll-x took 8-27 s across runs (fxtwitter answers in 1-10 s a call depending on the hour); x-post-reader took 5 s but stopped at 18.
+- **Timelines are slow.** fxtwitter returns 18 items a page and ignores `count`, so 20 posts takes two pages. unroll-x took 8-27 s across runs (fxtwitter answers in 1-10 s a call depending on the hour); x-post-reader took 5 s but stopped at 18. After v0.1.0 the profile header comes from the timeline posts instead of a separate call, so 20 posts is two calls, not three: 7.5-9.2 s on 2026-12-09 (12.5-18.4 s for the old code in the same runs).
 - **Output size.** By default a 23-post thread prints 12.7k characters against x-post-reader's 7.3k: unroll-x includes image links, the link to every post, and the full text of quoted posts (4.7k of it here). With `--brief` (added after this run) the same thread is 7.3k characters.
 - **X Articles: a tie, not a win.** x-tweet-fetcher also returns the full Article (as one JSON text field plus image list). unroll-x's edge there is markdown structure (headings, lists, fenced code) and `--save-media` for the Article's images.
 - **Single posts used to be slower** (1.3 s in the first run); `post` now makes one light call and matches the one-call tools at about 0.6 s.

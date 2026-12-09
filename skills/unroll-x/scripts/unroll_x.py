@@ -282,24 +282,30 @@ def fx_conversation(tid, pages=0):
 
 
 def fx_user(handle, n, media_only):
-    # sequential on purpose: concurrent fxtwitter calls return spurious 404s (measured 2026-12-09)
-    try:
-        prof = _fx(f"/2/profile/{handle}").get("user") or {}
-    except FetchError as e:  # the posts are what matter; a missing profile header is not fatal
-        log(f"profile failed: {e}")
-        prof = {}
-    posts, seen = [], set()
-    _fx_user_pages(handle, n, media_only, posts, seen)
+    # sequential on purpose: concurrent fxtwitter calls return spurious 404s (measured 2026-12-09).
+    # Each timeline post carries the full author profile, so the separate profile call (3-4 s) is only
+    # made when no post in the pages is by the account itself (reposts only).
+    posts, seen, authors = [], set(), []
+    _fx_user_pages(handle, n, media_only, posts, seen, authors)
+    prof = next((a for a in authors if (a.get("screen_name") or "").lower() == handle.lower()), None)
+    if prof is None:
+        try:
+            prof = _fx(f"/2/profile/{handle}").get("user") or {}
+        except FetchError as e:  # the posts are what matter; a missing profile header is not fatal
+            log(f"profile failed: {e}")
+            prof = {}
     profile = {"handle": prof.get("screen_name") or handle, "name": prof.get("name"), "bio": prof.get("description"),
                "followers": prof.get("followers"), "following": prof.get("following"), "posts": prof.get("statuses"),
                "joined": prof.get("joined"), "website": (prof.get("website") or {}).get("url") if isinstance(prof.get("website"), dict) else prof.get("website")}
     return {"profile": {k: v for k, v in profile.items() if v not in (None, "")}, "posts": posts[:n], "source": "fxtwitter"}
 
 
-def _fx_user_pages(handle, n, media_only, posts, seen):
+def _fx_user_pages(handle, n, media_only, posts, seen, authors=None):
     cur = None
     for _ in range(15):
         d = _fx(f"/2/profile/{handle}/{'media' if media_only else 'statuses'}" + (f"?cursor={urllib.parse.quote(cur, safe='')}" if cur else ""))
+        if authors is not None:
+            authors += [r["author"] for r in d.get("results") or [] if isinstance(r.get("author"), dict)]
         fresh = [p for p in (_fx_post(r) for r in d.get("results") or []) if p["id"] not in seen]
         if not fresh:
             break
