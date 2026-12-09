@@ -1,0 +1,14 @@
+{
+  "name": "unroll-x",
+  "owner": {
+    "name": "voida6"
+  },
+  "description": "No-login X/Twitter reader skill for coding agents.",
+  "plugins": [
+    {
+      "name": "unroll-x",
+      "source": "./",
+      "description": "Read public X/Twitter with no login: full posts, whole threads from any post, replies, timelines, X Articles, and images saved to disk."
+    }
+  ]
+}

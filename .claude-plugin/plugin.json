@@ -1,0 +1,10 @@
+{
+  "name": "unroll-x",
+  "version": "0.1.0",
+  "description": "Read public X/Twitter with no login: full posts, whole threads from any post, replies, timelines, X Articles, and images saved to disk.",
+  "author": { "name": "voida6" },
+  "homepage": "https://github.com/voida6/unroll-x",
+  "repository": "https://github.com/voida6/unroll-x",
+  "license": "MIT",
+  "keywords": ["twitter", "x", "threads", "no-login", "skill"]
+}

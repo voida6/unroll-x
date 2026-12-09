@@ -47,17 +47,25 @@ Where it loses: reporting a missing post takes about 4 s against 2 s (it double-
 
 The skill is the `skills/unroll-x` folder (a `SKILL.md` plus one script).
 
-**Claude Code**
+**Any agent the [skills CLI](https://skills.sh) knows (Claude Code, Codex, Gemini CLI, Cursor and others)**
+
+```
+npx skills add voida6/unroll-x
+```
+
+**Claude Code plugin**
+
+```
+/plugin marketplace add voida6/unroll-x
+/plugin install unroll-x@unroll-x
+```
+
+**By hand**
 
 ```
 git clone https://github.com/voida6/unroll-x
-cp -r unroll-x/skills/unroll-x ~/.claude/skills/
-```
-
-**Codex CLI**
-
-```
-cp -r unroll-x/skills/unroll-x ~/.codex/skills/
+cp -r unroll-x/skills/unroll-x ~/.claude/skills/    # Claude Code
+cp -r unroll-x/skills/unroll-x ~/.codex/skills/     # Codex CLI
 ```
 
 **Gemini CLI and other agents**: copy the folder anywhere and point the agent at `SKILL.md`, or call the script directly. It is a normal CLI.
