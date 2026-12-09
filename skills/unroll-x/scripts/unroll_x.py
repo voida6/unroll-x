@@ -43,6 +43,7 @@ CACHE = os.environ.get("UNROLLX_CACHE") or os.path.join(
 TTL = {"post": 86400, "thread": 1800, "replies": 900, "user": 900}
 GAP = {"api.fxtwitter.com": 1.0, "cdn.syndication.twimg.com": 1.0, "pbs.twimg.com": 0.2}
 VERBOSE = False
+BRIEF = False  # --brief: no media links, no per-post links inside a thread
 
 
 def log(*a):
@@ -624,14 +625,19 @@ def md_post(p, indent="", compact=False):
         lines.append(f"- poll: {c['label']} - {c.get('pct')}%")
     for m in p.get("media") or []:
         desc = m["type"] + (f" {m['duration_s']}s" if m.get("duration_s") else "") + (f" - alt: {m['alt']}" if m.get("alt") else "")
-        lines.append(f"[{desc}] {m.get('file') or m.get('url')}")
+        link = m.get("file") or ("" if BRIEF else m.get("url"))
+        lines.append(f"[{desc}]" + (f" {link}" if link else ""))
     if p.get("quote"):
         q = p["quote"]
-        lines.append(f"> quoting @{q.get('author')}: " + (q.get("text") or "").replace("\n", "\n> "))
+        qt = q.get("text") or ""
+        if BRIEF and len(qt) > 280:
+            qt = qt[:240].rstrip() + f" ... [quote cut by --brief; full: {q.get('url') or 'run without --brief'}]"
+        lines.append(f"> quoting @{q.get('author')}: " + qt.replace("\n", "\n> "))
     if p.get("community_note"):
         lines.append(f"Community note: {p['community_note']}")
     st = "" if compact else " · ".join(f"{_n(v)} {k}" for k, v in (p.get("stats") or {}).items() if v)
-    lines.append(p["url"] + (f" ({st})" if st else ""))
+    if not (BRIEF and compact):
+        lines.append(p["url"] + (f" ({st})" if st else ""))
     return "\n".join(indent + ln.replace("\n", "\n" + indent) for ln in lines)
 
 
@@ -709,13 +715,14 @@ def doctor():
 
 
 def main(argv=None):
-    global VERBOSE
+    global VERBOSE, BRIEF
     ap = argparse.ArgumentParser(prog="unroll-x", description="Read public X/Twitter with no login.")
     ap.add_argument("--version", action="version", version=__version__)
     c = argparse.ArgumentParser(add_help=False)
     c.add_argument("--json", action="store_true", help="JSON instead of markdown")
     c.add_argument("--fresh", action="store_true", help="skip the cache")
     c.add_argument("--save-media", metavar="DIR", help="download images and video thumbnails to DIR")
+    c.add_argument("--brief", action="store_true", help="shorter output: no media links, no per-post links in threads")
     c.add_argument("-v", "--verbose", action="store_true", help="log routes and fallbacks to stderr")
     sub = ap.add_subparsers(dest="cmd", required=True)
     for name, hlp in (("post", "one post"), ("thread", "the author's whole thread"), ("replies", "post + replies")):
@@ -730,6 +737,7 @@ def main(argv=None):
     sub.add_parser("doctor", help="check which routes work")
     a = ap.parse_args(argv)
     VERBOSE = getattr(a, "verbose", False)
+    BRIEF = getattr(a, "brief", False)
     if a.cmd == "doctor":
         return doctor()
     try:

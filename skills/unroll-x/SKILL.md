@@ -15,7 +15,7 @@ python scripts/unroll_x.py user <@handle> [-n 20] [--media-only]
 python scripts/unroll_x.py doctor                            # which routes work right now
 ```
 
-Common flags: `--json` (structured output), `--save-media DIR` (download images and video thumbnails, then open the files to see them), `--fresh` (skip the cache), `-v` (show which route answered).
+Common flags: `--json` (structured output), `--save-media DIR` (download images and video thumbnails, then open the files to see them), `--fresh` (skip the cache), `--brief` (about 40% shorter for long threads: drops image and per-post links and cuts long quoted posts, keeping a link to each; use it when you only need to read or summarise), `-v` (show which route answered).
 
 ## Read the last line first
 

@@ -156,6 +156,21 @@ class Output(unittest.TestCase):
         self.assertIn("hello", out.getvalue())
         self.assertIn("COMPLETE", out.getvalue().splitlines()[-1])
 
+    def test_brief_drops_links_and_cuts_long_quotes(self):
+        p = {"id": "2", "author": "alice", "text": "two", "url": "https://x.com/alice/status/2",
+             "media": [{"type": "photo", "url": "https://pbs.twimg.com/media/A.jpg", "alt": "a chart"}],
+             "quote": {"author": "bob", "text": "q" * 600, "url": "https://x.com/bob/status/9"}}
+        with mock.patch.object(xr, "BRIEF", True):
+            out = xr.md_post(p, compact=True)
+        self.assertIn("[photo - alt: a chart]", out)
+        self.assertNotIn("pbs.twimg.com", out)
+        self.assertNotIn("alice/status/2", out)
+        self.assertIn("full: https://x.com/bob/status/9", out)
+        self.assertLess(len(out), 400)
+        full = xr.md_post(p, compact=True)
+        self.assertIn("pbs.twimg.com", full)
+        self.assertIn("q" * 600, full)
+
     def test_missing_post_skips_mirrors_when_fx_and_embed_agree(self):
         calls = []
 
