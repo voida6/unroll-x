@@ -274,5 +274,5 @@ signals = {
     "daymade": "no",
 }
 
-json.dump({"date": "2026-12-09", "tools": res, "partial_signals": signals}, open(root / "results.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+json.dump({"date": __import__("datetime").date.today().isoformat(), "tools": res, "partial_signals": signals}, open(root / "results.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 print(json.dumps({t: {c: (res[t][c]["pass"], res[t][c]["measure"]) for c in CASES} for t in TOOLS}, ensure_ascii=False, indent=1))

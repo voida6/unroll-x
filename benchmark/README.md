@@ -18,6 +18,23 @@ Cells: verdict, measured value, wall-clock seconds, and `out` = characters print
 | C10 nonexistent post | PASS clean error 4.2s | FAIL 200 + login boilerplate 2.4s | FAIL login page as content 6.4s | PASS clean error (not_found) 2.1s | PASS clean error 10.1s | FAIL snippet crashes (TypeError) 2.0s |
 | C11 X Article (84 text blocks, 21 code blocks) | PASS 84/84 + 21/21 code, out 27910 0.6s | FAIL 78/84, 21/21 code 4.1s | FAIL login page (0/84) 7.3s | PASS 84/84 + 21/21 code, out 28325 0.6s | FAIL 84/84, 0/21 code 0.8s | FAIL empty (0/84) 0.7s |
 
+## Re-run 2026-12-10
+
+Same harness, same cases, one sequential pass a day later (about 14:00 Melbourne, 7 minutes for all 66 runs). `results.json` in this folder is this run.
+
+| Tool | 2026-12-09 | 2026-12-10 | What changed |
+|---|---|---|---|
+| unroll-x | 11/11 | 11/11 | Live data only: @NASA 20 posts had 8 reposts (was 10), C7 saved 30 image files (was 28). |
+| x-post-reader | 6/11 | 6/11 | C6 timeline crashed on a fxtwitter 404 (0 posts, was 18); x-post-reader does not retry, so the timeline fails whenever fxtwitter gives one of its false 404s. Still a FAIL either way. |
+| x-tweet-fetcher | 5/11 (3 N/A) | 5/11 (3 N/A) | No change. |
+| Jina r.jina.ai | 2/11 | 3/11 | X's logged-out page now carries more of the conversation: C11 Article passes (84/84, was 78/84), threads 20/22 (was 19/22), fan-out 9/9 but out of order. Output tripled (22k characters for the C2 thread). |
+| runesleo/x-reader | 2/11 | 2/11 | No change in verdicts; every case was 3-10x slower (C1 45 s, was 4.2 s). |
+| daymade twitter-reader | 1/11 | 1/11 | No change. |
+
+Timings for unroll-x in this pass, in seconds (2026-12-09 in brackets): C1 7.8 (0.6), C2 5.4 (2.7), C3 4.5 (3.0), C4 4.4 (2.2), C5 6.2 (5.8), C6 13.2 (7.8), C7 4.2 (12.9), C8 1.1 (0.6), C9 0.7 (0.6), C10 5.5 (4.2), C11 3.3 (0.6). Most of this pass was slower: fxtwitter was slow at the time (runesleo, on the same backend, slowed far more). Re-running C1 and C11 alone a few minutes later gave 0.66 s and 0.65 s, so the 7.8 s single post was the backend, not a change in unroll-x - but it is the number this pass measured. The single-call tools (x-tweet-fetcher, daymade, x-post-reader on single posts) stayed at 0.5-1 s, so on a slow-backend day unroll-x's extra calls cost more than theirs.
+
+The ranking held: unroll-x is still the only tool to pass every case, and Jina's gain comes from X serving more to logged-out readers, which can change again.
+
 ## Cases
 
 | | What | Link |

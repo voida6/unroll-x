@@ -1,74 +1,74 @@
 {
-  "date": "2026-12-09",
+  "date": "2026-12-10",
   "tools": {
     "ours": {
       "C1": {
         "pass": true,
         "measure": "3301/3301 body chars (100.0%), tail present: yes; output 6541 chars",
-        "seconds": 0.62,
+        "seconds": 7.76,
         "note": "",
         "output_chars": 6541
       },
       "C2": {
         "pass": true,
         "measure": "22/22 numbered posts + follow-up, in order: yes; output 12746 chars",
-        "seconds": 2.73,
+        "seconds": 5.37,
         "note": "",
         "output_chars": 12746
       },
       "C3": {
         "pass": true,
         "measure": "22/22 numbered posts + follow-up, in order: yes; output 12746 chars",
-        "seconds": 3.02,
+        "seconds": 4.48,
         "note": "",
         "output_chars": 12746
       },
       "C4": {
         "pass": true,
         "measure": "9/9 (opener + 1/..8/) + 9/ post, in order: yes",
-        "seconds": 2.19,
+        "seconds": 4.38,
         "note": ""
       },
       "C5": {
         "pass": true,
         "measure": "105 distinct replies (cap 100; --pages 3)",
-        "seconds": 5.84,
+        "seconds": 6.2,
         "note": "output says 'PARTIAL: more replies exist (use --pages)'"
       },
       "C6": {
         "pass": true,
-        "measure": "20 posts (of 20 requested; 10 are reposts)",
-        "seconds": 7.79,
+        "measure": "20 posts (of 20 requested; 8 are reposts)",
+        "seconds": 13.22,
         "note": "first call took ~20 s"
       },
       "C7": {
         "pass": true,
-        "measure": "28 local image files (valid JPEG/PNG) from 20 posts",
-        "seconds": 12.91,
+        "measure": "30 local image files (valid JPEG/PNG) from 20 posts",
+        "seconds": 4.19,
         "note": "includes video thumbnails (_thumb) and multi-photo posts"
       },
       "C8": {
         "pass": true,
         "measure": "video URL: yes, thumbnail: no",
-        "seconds": 0.61,
+        "seconds": 1.09,
         "note": ""
       },
       "C9": {
         "pass": true,
         "measure": "quoted text returned: yes, labelled as quote",
-        "seconds": 0.61,
+        "seconds": 0.74,
         "note": ""
       },
       "C10": {
         "pass": true,
         "measure": "clean error, exit 1: 'could not read it - not found on any route - deleted, protected, suspended, or a wrong link/id'",
-        "seconds": 4.18,
+        "seconds": 5.48,
         "note": ""
       },
       "C11": {
         "pass": true,
         "measure": "84/84 text blocks in order, 21/21 code blocks, cover image link: yes; output 27910 chars",
-        "seconds": 0.57,
+        "seconds": 3.32,
         "note": "",
         "output_chars": 27910
       }
@@ -77,100 +77,100 @@
       "C1": {
         "pass": true,
         "measure": "3301/3301 body chars (100.0%), tail present: yes; output 3507 chars",
-        "seconds": 0.51,
+        "seconds": 4.93,
         "note": "",
         "output_chars": 3507
       },
       "C2": {
         "pass": false,
-        "measure": "19/22 numbered posts + follow-up, in order: yes; output 7107 chars",
-        "seconds": 6.45,
+        "measure": "20/22 numbered posts + follow-up, in order: yes; output 22337 chars",
+        "seconds": 1.65,
         "note": "guest page lists a few conversation posts only",
-        "output_chars": 7107
+        "output_chars": 22337
       },
       "C3": {
         "pass": false,
-        "measure": "19/22 numbered posts + follow-up, in order: no; output 6791 chars",
-        "seconds": 4.79,
+        "measure": "20/22 numbered posts + follow-up, in order: no; output 21527 chars",
+        "seconds": 1.6,
         "note": "guest page lists a few conversation posts only",
-        "output_chars": 6791
+        "output_chars": 21527
       },
       "C4": {
         "pass": false,
-        "measure": "8/9 (opener + 1/..8/), in order: no",
-        "seconds": 7.23,
+        "measure": "9/9 (opener + 1/..8/), in order: no",
+        "seconds": 1.24,
         "note": "guest page shows opener + a few conversation items"
       },
       "C5": {
         "pass": false,
         "measure": "0 replies (Conversation section empty; guest page shows none)",
-        "seconds": 0.44,
+        "seconds": 0.51,
         "note": "no replies in the guest-rendered post page"
       },
       "C6": {
         "pass": false,
         "measure": "5 posts (guest profile page, includes an old pinned post)",
-        "seconds": 0.45,
+        "seconds": 0.67,
         "note": "profile boilerplate + login links; no 20-post timeline"
       },
       "C7": {
         "pass": false,
         "measure": "0 local files",
-        "seconds": 0.46,
+        "seconds": 0.5,
         "note": "URL-only (image URLs in markdown)"
       },
       "C8": {
         "pass": false,
         "measure": "video URL: no, thumbnail: no",
-        "seconds": 6.29,
+        "seconds": 6.69,
         "note": "no video, no thumbnail in the guest-rendered page"
       },
       "C9": {
         "pass": true,
         "measure": "quoted text returned: yes, unlabelled",
-        "seconds": 3.97,
+        "seconds": 7.56,
         "note": "text appears only as an unlabelled item in the Conversation list"
       },
       "C10": {
         "pass": false,
         "measure": "rc 0, 1,910 chars of login-wall boilerplate; only signal is page Title 'Post Not Found - X | 404 Error'",
-        "seconds": 2.43,
+        "seconds": 6.28,
         "note": "no machine-readable error; an agent must notice the title"
       },
       "C11": {
-        "pass": false,
-        "measure": "78/84 text blocks in order, 21/21 code blocks, cover image link: yes; output 28714 chars",
-        "seconds": 4.12,
+        "pass": true,
+        "measure": "84/84 text blocks in order, 21/21 code blocks, cover image link: yes; output 32977 chars",
+        "seconds": 1.52,
         "note": "",
-        "output_chars": 28714
+        "output_chars": 32977
       }
     },
     "runesleo": {
       "C1": {
         "pass": true,
         "measure": "3301/3301 body chars (100.0%), tail present: yes; output 7190 chars",
-        "seconds": 4.24,
+        "seconds": 45.26,
         "note": "",
         "output_chars": 7190
       },
       "C2": {
         "pass": false,
         "measure": "1/22 numbered posts, in order: yes; output 1135 chars",
-        "seconds": 4.1,
+        "seconds": 12.17,
         "note": "single-post reader: returns only the URL's own post; no thread unroll; sets extra.thread_marker=true (signals more posts exist)",
         "output_chars": 1135
       },
       "C3": {
         "pass": false,
         "measure": "1/22 numbered posts, in order: yes; output 1104 chars",
-        "seconds": 3.84,
+        "seconds": 48.32,
         "note": "single-post reader: returns only the URL's own post; no thread unroll; sets extra.thread_marker=true",
         "output_chars": 1104
       },
       "C4": {
         "pass": false,
         "measure": "1/9 (opener + 1/..8/), in order: yes",
-        "seconds": 4.29,
+        "seconds": 54.79,
         "note": "single-post reader: returns only the URL's own post; no thread unroll; sets extra.thread_marker=true"
       },
       "C5": {
@@ -182,7 +182,7 @@
       "C6": {
         "pass": false,
         "measure": "5 posts (via Jina fallback, fetch_method jina)",
-        "seconds": 1.8,
+        "seconds": 17.76,
         "note": "profile URL falls to Jina tier; no timeline feature"
       },
       "C7": {
@@ -194,25 +194,25 @@
       "C8": {
         "pass": false,
         "measure": "video URL: no, thumbnail: no",
-        "seconds": 3.74,
+        "seconds": 13.61,
         "note": "media_status says 'present' but no URL returned in content or media_url (null)"
       },
       "C9": {
         "pass": true,
         "measure": "quoted text returned: yes, labelled as quote",
-        "seconds": 3.92,
+        "seconds": 9.85,
         "note": "appended as '[Quoted post by @rileybrown]'; quote_status 'media_unread'"
       },
       "C10": {
         "pass": false,
         "measure": "rc 0, returned 779 chars of the X login page ('Continue with Google ...') as if content (fetch_method x_article_jina)",
-        "seconds": 6.43,
+        "seconds": 15.94,
         "note": "garbage returned as a successful read; no error"
       },
       "C11": {
         "pass": false,
         "measure": "0/84 text blocks in order, 0/21 code blocks, cover image link: no; output 1250 chars",
-        "seconds": 7.3,
+        "seconds": 10.83,
         "note": "",
         "output_chars": 1250
       }
@@ -221,28 +221,28 @@
       "C1": {
         "pass": true,
         "measure": "3301/3301 body chars (100.0%), tail present: yes; output 6831 chars",
-        "seconds": 0.89,
+        "seconds": 0.96,
         "note": "",
         "output_chars": 6831
       },
       "C2": {
         "pass": false,
         "measure": "1/22 numbered posts, in order: yes; output 782 chars",
-        "seconds": 0.66,
+        "seconds": 0.82,
         "note": "single-post reader: returns only the URL's own post; no thread unroll",
         "output_chars": 782
       },
       "C3": {
         "pass": false,
         "measure": "1/22 numbered posts, in order: yes; output 743 chars",
-        "seconds": 0.68,
+        "seconds": 0.72,
         "note": "single-post reader: returns only the URL's own post; no thread unroll",
         "output_chars": 743
       },
       "C4": {
         "pass": false,
         "measure": "1/9 (opener + 1/..8/), in order: yes",
-        "seconds": 0.68,
+        "seconds": 0.65,
         "note": "single-post reader: returns only the URL's own post; no thread unroll"
       },
       "C5": {
@@ -266,25 +266,25 @@
       "C8": {
         "pass": true,
         "measure": "video URL: yes, thumbnail: yes",
-        "seconds": 0.82,
+        "seconds": 0.72,
         "note": ""
       },
       "C9": {
         "pass": true,
         "measure": "quoted text returned: yes, labelled as quote",
-        "seconds": 0.8,
+        "seconds": 0.9,
         "note": ""
       },
       "C10": {
         "pass": true,
         "measure": "clean error, exit 1: JSON {error_code: 'not_found'}",
-        "seconds": 2.1,
+        "seconds": 1.95,
         "note": ""
       },
       "C11": {
         "pass": true,
         "measure": "84/84 text blocks in order, 21/21 code blocks, cover image link: yes; output 28325 chars",
-        "seconds": 0.63,
+        "seconds": 0.95,
         "note": "",
         "output_chars": 28325
       }
@@ -293,70 +293,70 @@
       "C1": {
         "pass": true,
         "measure": "3301/3301 body chars (100.0%), tail present: yes; output 6520 chars",
-        "seconds": 0.62,
+        "seconds": 0.63,
         "note": "",
         "output_chars": 6520
       },
       "C2": {
         "pass": true,
         "measure": "22/22 numbered posts + follow-up, in order: yes; output 7322 chars",
-        "seconds": 1.34,
+        "seconds": 1.19,
         "note": "uses /2/thread",
         "output_chars": 7322
       },
       "C3": {
         "pass": true,
         "measure": "22/22 numbered posts + follow-up, in order: yes; output 7322 chars",
-        "seconds": 2.06,
+        "seconds": 2.1,
         "note": "uses /2/thread",
         "output_chars": 7322
       },
       "C4": {
         "pass": false,
         "measure": "2/9 (opener + 1/..8/), in order: yes",
-        "seconds": 1.38,
+        "seconds": 1.35,
         "note": "fxtwitter /2/thread returns only 2 posts for a fan-out (opener + 1/); xpost does not read the conversation for thread"
       },
       "C5": {
         "pass": false,
         "measure": "35 distinct replies (--count 100)",
-        "seconds": 5.0,
+        "seconds": 2.13,
         "note": "one page only; prints '(more available: --cursor ...)' but the CLI has no --cursor flag (argparse: unrecognized arguments), so paging is impossible from the CLI"
       },
       "C6": {
         "pass": false,
-        "measure": "18 posts (of 20 requested)",
-        "seconds": 5.01,
+        "measure": "0 posts (of 20 requested)",
+        "seconds": 4.23,
         "note": "returned 18 for --count 20; newest 2130430880464470440 same as ours"
       },
       "C7": {
         "pass": false,
-        "measure": "0 local files (16 media posts listed)",
-        "seconds": 1.42,
+        "measure": "0 local files (12 media posts listed)",
+        "seconds": 1.65,
         "note": "URL-only: `media` command prints post text; no image URLs even printed in the listing"
       },
       "C8": {
         "pass": true,
         "measure": "video URL: yes, thumbnail: no",
-        "seconds": 0.57,
+        "seconds": 0.58,
         "note": ""
       },
       "C9": {
         "pass": true,
         "measure": "quoted text returned: yes, labelled as quote",
-        "seconds": 0.59,
+        "seconds": 0.76,
         "note": ""
       },
       "C10": {
         "pass": true,
         "measure": "clean error, exit 1: 'all tweet sources failed' with 404s listed",
-        "seconds": 10.05,
+        "seconds": 2.73,
         "note": "message is noisy (vxtwitter JSON-decode error) but unambiguous"
       },
       "C11": {
         "pass": false,
         "measure": "84/84 text blocks in order, 0/21 code blocks, cover image link: no; output 5601 chars",
-        "seconds": 0.76,
+        "seconds": 0.63,
         "note": "",
         "output_chars": 5601
       }
@@ -365,7 +365,7 @@
       "C1": {
         "pass": true,
         "measure": "3301/3301 body chars (100.0%), tail present: yes; output 3333 chars",
-        "seconds": 0.5,
+        "seconds": 0.53,
         "note": "",
         "output_chars": 3333
       },
@@ -379,14 +379,14 @@
       "C3": {
         "pass": false,
         "measure": "1/22 numbered posts, in order: yes; output 280 chars",
-        "seconds": 0.65,
+        "seconds": 0.46,
         "note": "single-post reader: returns only the URL's own post; no thread unroll",
         "output_chars": 280
       },
       "C4": {
         "pass": false,
         "measure": "1/9 (opener + 1/..8/), in order: yes",
-        "seconds": 0.47,
+        "seconds": 0.45,
         "note": "single-post reader: returns only the URL's own post; no thread unroll"
       },
       "C5": {
@@ -410,25 +410,25 @@
       "C8": {
         "pass": false,
         "measure": "video URL: no, thumbnail: no",
-        "seconds": 0.45,
+        "seconds": 0.62,
         "note": "text-only snippet per SKILL; the API response has media but the documented command prints only text"
       },
       "C9": {
         "pass": false,
         "measure": "quoted text returned: no",
-        "seconds": 0.49,
+        "seconds": 0.5,
         "note": "documented snippet prints only tweet.text; quoted post not shown"
       },
       "C10": {
         "pass": false,
         "measure": "documented snippet crashes: TypeError 'NoneType' not subscriptable (traceback); the 404 JSON from curl is swallowed by the pipe",
-        "seconds": 2.03,
+        "seconds": 1.59,
         "note": "raw curl returns {code:404,NOT_FOUND}; the failure is in the SKILL's own python one-liner"
       },
       "C11": {
         "pass": false,
         "measure": "0/84 text blocks in order, 0/21 code blocks, cover image link: no; output 32 chars",
-        "seconds": 0.65,
+        "seconds": 0.49,
         "note": "documented snippet prints tweet.text, which is empty for an Article; the SKILL describes tweet.article.content.blocks in prose but gives no command",
         "output_chars": 32
       }
